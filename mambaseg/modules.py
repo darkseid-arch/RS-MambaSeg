@@ -132,11 +132,14 @@ class FreEnhance(nn.Module):
         self.output = nn.Sequential(LayerNorm2d(2 * reduced), nn.Conv2d(2 * reduced, 2 * channels, 1), nn.ReLU())
 
     def forward(self, x):
-        z = torch.fft.fft2(self.input(x).float(), norm='ortho')
-        low, high = frequency_masks(*z.shape[-2:], self.cutoff, z.device)
-        packed = torch.cat((z.real, z.imag), 1)
-        lf, hf = packed * low, packed * high
-        enhanced = self.low_to_high(hf, lf) + self.high_to_low(lf, hf)
-        real, imag = self.output(enhanced).chunk(2, 1)
-        spectrum = hermitian_project(torch.complex(real, imag))
-        return x + torch.fft.ifft2(spectrum, norm='ortho').real.to(x.dtype)
+        original_dtype = x.dtype
+        with torch.autocast(device_type=x.device.type, enabled=False):
+            x = x.float()
+            z = torch.fft.fft2(self.input(x).float(), norm='ortho')
+            low, high = frequency_masks(*z.shape[-2:], self.cutoff, z.device)
+            packed = torch.cat((z.real, z.imag), 1)
+            lf, hf = packed * low, packed * high
+            enhanced = self.low_to_high(hf, lf) + self.high_to_low(lf, hf)
+            real, imag = self.output(enhanced).chunk(2, 1)
+            spectrum = hermitian_project(torch.complex(real, imag))
+            return (x + torch.fft.ifft2(spectrum, norm='ortho').real).to(original_dtype)

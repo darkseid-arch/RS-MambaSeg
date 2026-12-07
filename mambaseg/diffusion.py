@@ -83,7 +83,7 @@ class Diffusion(nn.Module):
         for current in steps:
             t = image.new_full((image.shape[0],), current / self.config.train_steps)
             a, b = self.coefficients(t)
-            eps = model.denoise(noisy, t, conditions, (a, b))
+            eps = model.denoise(noisy, t, conditions, (a, b)).float()
             # Supervise the current state, including model-generated states in unroll mode.
             target_eps = ((noisy.detach() - a * clean) / b.clamp_min(1e-8)).detach()
             losses.append(((eps - target_eps).square() * valid[:, None]).sum() / (valid.sum() * clean.shape[1]))
@@ -91,7 +91,8 @@ class Diffusion(nn.Module):
             if self.config.training_mode == 'unroll' and current > 1:
                 next_t = image.new_full(t.shape, (current - 1) / self.config.train_steps)
                 noisy = self.step(noisy, eps, t, next_t)
-        logits = model.segmentation_head(final_clean)
+        with torch.autocast(device_type=image.device.type, enabled=False):
+            logits = model.segmentation_head(final_clean.float())
         ce = F.cross_entropy(logits, labels, ignore_index=ignore_index)
         mse = torch.stack(losses).mean()
         total = self.config.mse_weight * mse + self.config.ce_weight * ce
