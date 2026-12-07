@@ -1,0 +1,60 @@
+{
+  "model": {
+    "num_classes": 6,
+    "in_channels": 3,
+    "widths": [
+      48,
+      96,
+      192,
+      384
+    ],
+    "depths": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "state_dim": 16,
+    "expansion": 2,
+    "backend": "torch",
+    "edge": true,
+    "fusion": true,
+    "frequency": true,
+    "frequency_cutoff": 0.15,
+    "attention_chunk": 128
+  },
+  "diffusion": {
+    "train_steps": 20,
+    "inference_steps": 50,
+    "beta_start": 0.0001,
+    "beta_end": 0.65,
+    "mse_weight": 0.5,
+    "ce_weight": 0.5,
+    "training_mode": "unroll"
+  },
+  "data": {
+    "num_classes": 6,
+    "train": "../data/vaihingen/manifests/train.json",
+    "val": "../data/vaihingen/manifests/val.json",
+    "test": null,
+    "channels": [
+      0,
+      1,
+      2
+    ],
+    "image_scale": 255,
+    "label_mode": "isprs",
+    "ignore_index": 255,
+    "crop_size": 512,
+    "patches_per_scene": 24
+  },
+  "training": {
+    "epochs": 300,
+    "batch_size": 8,
+    "lr": 0.0001,
+    "weight_decay": 0.005,
+    "gradient_clip": 5,
+    "seed": 42,
+    "validate_every": 1
+  }
+}
