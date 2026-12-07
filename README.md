@@ -36,6 +36,10 @@ A prepared [offline demo](demo.html) is included. Download the HTML file and ope
 
 The state scan has a CPU-compatible PyTorch implementation and an optional upstream `mamba-ssm` CUDA backend. It implements a selective state recurrence rather than substituting convolutions for the scan. Frequency attention keeps all spectral tokens and chunks queries to limit attention workspace.
 
+## GPU training and validation
+
+See [GPU.md](GPU.md) for CUDA wheel installation, device diagnostics, dataset requirements, smaller-batch starting profiles, training/validation commands and memory troubleshooting. The shared entry points are `python gpu.py doctor`, `python gpu.py train ...` and `python gpu.py validate ...`. This GPU update was statically reviewed; no local model training or GPU execution was performed.
+
 ## Installation
 
 Use Python 3.10+ and a matching PyTorch build. For CPU:

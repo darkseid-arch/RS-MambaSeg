@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import time
 import torch
+from gpu_runtime import Precision, floats, require_device
 from torch.utils.data import DataLoader
 
 from mambaseg import MambaSeg, ModelConfig, Diffusion, DiffusionConfig
@@ -54,8 +55,9 @@ def train(args):
         splits.append(load_manifest(dc['test']))
     assert_disjoint(*splits)
     # workers=0 permits exact restoration of Python crop/augmentation RNG at epoch boundaries.
-    loader = DataLoader(train_set, batch_size=tc.get('batch_size', 8), shuffle=True, num_workers=0)
-    device = torch.device(args.device)
+    loader = DataLoader(train_set, batch_size=tc.get('batch_size', 8), shuffle=True, num_workers=0, pin_memory=args.device.startswith("cuda"))
+    device = require_device(args.device)
+    precision = Precision(device, getattr(args, "precision", "fp32"))
     model = MambaSeg(ModelConfig(**c['model'])).to(device)
     diffusion = Diffusion(DiffusionConfig(**c['diffusion'])).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=tc.get('lr', 1e-4), weight_decay=tc.get('weight_decay', .005))
@@ -76,6 +78,7 @@ def train(args):
         scheduler.load_state_dict(ckpt['scheduler'])
         start, best, history = ckpt['epoch'] + 1, ckpt['best_miou'], ckpt['history']
         restore_rng(ckpt['rng'])
+        precision.restore(ckpt)
     for epoch in range(start, epochs):
         model.train()
         totals = {'total': 0., 'mse': 0., 'ce': 0.}
@@ -83,12 +86,11 @@ def train(args):
         for image, labels, _ in loader:
             image, labels = image.to(device), labels.to(device)
             optimizer.zero_grad(set_to_none=True)
-            loss = diffusion.training_loss(model, image, labels, dc.get('ignore_index', 255))
+            with precision.autocast():
+                loss = diffusion.training_loss(model, image, labels, dc.get('ignore_index', 255))
             if not torch.isfinite(loss['total']):
                 raise FloatingPointError('Nonfinite training loss')
-            loss['total'].backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), tc.get('gradient_clip', 5.), error_if_nonfinite=True)
-            optimizer.step()
+            precision.backward_step(loss['total'], optimizer, model.parameters(), tc.get('gradient_clip', 5.))
             for key in totals:
                 totals[key] += float(loss[key].detach()) * image.shape[0]
         scheduler.step()
@@ -109,7 +111,7 @@ def train(args):
         checkpoint = {'format_version': 1, 'model': model.state_dict(), 'model_config': model.config.to_dict(),
                       'diffusion_config': diffusion.config.to_dict(), 'config': c, 'optimizer': optimizer.state_dict(),
                       'scheduler': scheduler.state_dict(), 'rng': rng_state(), 'epoch': epoch,
-                      'best_miou': best, 'history': history}
+                      'best_miou': best, 'history': history, **precision.state()}
         atomic_save(checkpoint, output / 'last.pt')
         if improved:
             atomic_save(checkpoint, output / 'best.pt')
@@ -137,6 +139,7 @@ def main():
     t.add_argument('--config', required=True)
     t.add_argument('--output', default='runs/mambaseg')
     t.add_argument('--resume')
+    t.add_argument('--precision', choices=['fp32', 'fp16', 'bf16'], default='fp32')
     for name in ('evaluate', 'predict'):
         p = sub.add_parser(name)
         p.add_argument('--checkpoint', required=True)
