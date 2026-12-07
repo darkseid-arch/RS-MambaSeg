@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MambaSeg | Denoising explorer</title><style>
+body{margin:0;background:#0c1927;color:#edf5ff;font:16px/1.6 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:32px 24px}
+h1{font-size:42px;margin:6px 0}p,small{color:#aec2d7}.controls{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin:24px 0}
+select,button{background:#213a50;border:1px solid #58748e;border-radius:6px;color:white;padding:9px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.panel{background:#182c3e;border-radius:12px;padding:16px}img,canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:6px}
+#legend{display:flex;flex-wrap:wrap;gap:18px;margin:20px 0}.swatch{display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:3px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.controls{display:block}.controls label,.controls button{display:block;margin:12px 0}}
+</style><main><small>REMOTE SENSING SEMANTIC SEGMENTATION / OFFLINE EXPLORER</small><h1>MambaSeg</h1>
+<p>Actual predictions from a compact model trained for __UPDATES__ updates on eight procedural scenes.</p>
+<div class="controls"><label>Denoising step <select id="stage"></select></label>
+<label>View <select id="view"><option value="overlay">Class overlay</option><option value="classes">Class map</option><option value="confidence">Confidence</option></select></label>
+<label>Opacity <input id="opacity" type="range" min="0" max="100" value="65"></label>
+<button id="play">Play denoising</button><button id="truthToggle">Hide reference</button><button id="download">Download view</button></div>
+<div class="grid"><section class="panel"><h3>Procedural input</h3><img src="__INPUT__" alt="Procedural aerial-like scene"></section>
+<section class="panel"><h3>Denoising prediction</h3><canvas id="overlay" aria-label="Model segmentation"></canvas></section>
+<section class="panel" id="truthPanel"><h3>Synthetic reference</h3><img src="__TRUTH__" alt="Procedural reference class map"></section></div>
+<div id="legend"></div><p id="status"></p><small>Float32 probabilities from every reverse diffusion step are embedded. Controls work offline; Python performs model inference. A synthetic example demonstrates software behavior and does not establish Potsdam, Vaihingen or LoveDA accuracy.</small>
+<script>
+const data=__DATA__,get=id=>document.getElementById(id);
+function bytes(s){return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
+const rgb=bytes(data.rgb),maps=data.maps.map(s=>{const a=bytes(s),v=new DataView(a.buffer);return Array.from({length:data.size*data.size*data.classes.length},(_,i)=>v.getFloat32(i*4,true));});
+const pixels=data.size*data.size,canvas=get('overlay');canvas.width=data.size;canvas.height=data.size;const context=canvas.getContext('2d');
+data.remaining.forEach((r,i)=>{const option=document.createElement('option');option.value=i;option.textContent=`Step ${i+1}/${maps.length} (${r} remaining)`;get('stage').appendChild(option);});get('stage').value=maps.length-1;
+data.classes.forEach((name,i)=>{const span=document.createElement('span'),swatch=document.createElement('span');swatch.className='swatch';swatch.style.background=`rgb(${data.palette[i]})`;span.appendChild(swatch);span.appendChild(document.createTextNode(name));get('legend').appendChild(span);});
+function paint(){const index=Number(get('stage').value),p=maps[index],opacity=Number(get('opacity').value)/100,mode=get('view').value;
+const frame=context.createImageData(data.size,data.size),counts=Array(data.classes.length).fill(0);let mean=0;
+for(let i=0;i<pixels;i++){let label=0,confidence=p[i];for(let c=1;c<data.classes.length;c++){if(p[c*pixels+i]>confidence){label=c;confidence=p[c*pixels+i];}}counts[label]++;mean+=confidence;
+for(let j=0;j<3;j++){const color=mode==='confidence'?Math.round(255*confidence):data.palette[label][j];frame.data[4*i+j]=mode==='overlay'?Math.round((1-opacity)*rgb[3*i+j]+opacity*color):color;}frame.data[4*i+3]=255;}
+context.putImageData(frame,0,0);get('status').textContent=`Reverse step ${index+1}/${maps.length}; mean confidence ${(100*mean/pixels).toFixed(1)}%. `+data.classes.map((name,i)=>`${name}: ${counts[i]} px`).join(' | ');}
+['stage','view','opacity'].forEach(id=>get(id).addEventListener('input',paint));
+get('truthToggle').onclick=()=>{const hidden=get('truthPanel').hidden=!get('truthPanel').hidden;get('truthToggle').textContent=hidden?'Show reference':'Hide reference';};
+let timer=null;get('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;get('play').textContent='Play denoising';return;}get('stage').value=0;paint();get('play').textContent='Pause';timer=setInterval(()=>{const next=Number(get('stage').value)+1;if(next>=maps.length){clearInterval(timer);timer=null;get('play').textContent='Play denoising';return;}get('stage').value=next;paint();},450);};
+get('download').onclick=()=>{const a=document.createElement('a');a.download='mambaseg-view.png';a.href=canvas.toDataURL('image/png');a.click();};paint();
+</script></main></html>
