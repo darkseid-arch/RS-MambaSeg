@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "Please cite the MambaSeg article when using this package."
+title: "MambaSeg: Conditional Diffusion-Guided Remote Sensing Segmentation"
+type: software
+authors:
+  - name: "MambaSeg project contributors"
+preferred-citation:
+  type: article
+  title: "Conditional Diffusion-Guided Visual State Space Model for Semantic Segmentation of Optical Remote Sensing Images"
+  authors:
+    - family-names: Wang
+      given-names: Zhen
+    - family-names: Yuan
+      given-names: Shen Ao
+    - family-names: Li
+      given-names: Ruixiang
+    - family-names: Li
+      given-names: Jiayuan
+    - family-names: Wang
+      given-names: Xiaotian
+    - family-names: Xu
+      given-names: Nan
+  journal: "IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing"
+  volume: 19
+  start: 6253
+  end: 6273
+  year: 2026
+  doi: "10.1109/JSTARS.2026.3655402"
