@@ -1,0 +1,91 @@
+{
+  "numerical_suite": {
+    "passed": 13,
+    "seconds": 18.54
+  },
+  "full_training_unroll": {
+    "step": 20,
+    "visited_reverse_steps": 20,
+    "total": 251.80406188964844,
+    "mse": 502.2218322753906,
+    "ce": 1.3862946033477783,
+    "finite_gradients": true
+  },
+  "offline_viewer": {
+    "scope": "Node VM DOM/canvas mock; not a browser rendering or native PNG encoder test",
+    "steps": 8,
+    "pixels": 2304,
+    "probabilities_valid": true,
+    "normalization_valid": true,
+    "step_controls": true,
+    "opacity_zero_matches_input": true,
+    "confidence_grayscale": true,
+    "reference_toggle": true,
+    "play_pause": true,
+    "download_handler": true,
+    "self_contained": true,
+    "stage_status": [
+      "Reverse step 1/8; mean confidence 63.0%. vegetation: 776 px | building: 555 px | road: 372 px | water: 601 px",
+      "Reverse step 2/8; mean confidence 63.1%. vegetation: 814 px | building: 540 px | road: 360 px | water: 590 px",
+      "Reverse step 3/8; mean confidence 63.3%. vegetation: 898 px | building: 513 px | road: 333 px | water: 560 px",
+      "Reverse step 4/8; mean confidence 63.6%. vegetation: 1028 px | building: 467 px | road: 310 px | water: 499 px",
+      "Reverse step 5/8; mean confidence 64.5%. vegetation: 1246 px | building: 404 px | road: 250 px | water: 404 px",
+      "Reverse step 6/8; mean confidence 67.8%. vegetation: 1506 px | building: 338 px | road: 144 px | water: 316 px",
+      "Reverse step 7/8; mean confidence 73.9%. vegetation: 1582 px | building: 372 px | road: 43 px | water: 307 px",
+      "Reverse step 8/8; mean confidence 77.2%. vegetation: 1576 px | building: 388 px | road: 7 px | water: 333 px"
+    ]
+  },
+  "cli_evaluation": {
+    "oa": 0.8253038194444444,
+    "miou": 0.5651997864314415,
+    "mf1": 0.6464621333584395,
+    "per_class_iou": [
+      0.8303599374021909,
+      0.5948979591836735,
+      0.01615798922800718,
+      0.8193832599118943
+    ],
+    "per_class_f1": [
+      0.9073187414500684,
+      0.746001279590531,
+      0.03180212014134275,
+      0.9007263922518159
+    ],
+    "valid_pixels": 4608,
+    "confusion": [
+      [
+        2653,
+        104,
+        4,
+        37
+      ],
+      [
+        39,
+        583,
+        0,
+        54
+      ],
+      [
+        340,
+        195,
+        9,
+        9
+      ],
+      [
+        18,
+        5,
+        0,
+        558
+      ]
+    ],
+    "absent_class_policy": "Exclude classes with zero prediction and zero target support from macro means.",
+    "protocol": {
+      "mode": "resize",
+      "size": 48,
+      "steps": 8,
+      "seed": 17,
+      "labels_at_original_size": true
+    }
+  },
+  "cli_prediction_max_absolute_difference": 0.0
+}

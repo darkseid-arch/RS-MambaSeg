@@ -1,0 +1,160 @@
+{
+  "scope": "Procedural software demonstration only; no benchmark accuracy claim.",
+  "seed": 24,
+  "held_out_seed": 901,
+  "sampling_seed": 17,
+  "training_examples": 8,
+  "updates": 300,
+  "size": 48,
+  "inference_steps": 8,
+  "training_mode": "single",
+  "optimizer": "Adam, lr=0.002 (demo only)",
+  "parameters": 77229,
+  "loss_first": 1.840888500213623,
+  "loss_last": 4.2163777351379395,
+  "loss_first_20_mean": 0.9782194167375564,
+  "loss_last_20_mean": 76.09747150093317,
+  "seconds": 186.49915409999085,
+  "synthetic_metrics": {
+    "oa": 0.8459201388888888,
+    "miou": 0.5894275435612089,
+    "mf1": 0.6638963613617243,
+    "per_class_iou": [
+      0.8501228501228502,
+      0.6477541371158393,
+      0.018656716417910446,
+      0.8411764705882353
+    ],
+    "per_class_f1": [
+      0.9189907038512616,
+      0.7862266857962698,
+      0.03663003663003663,
+      0.9137380191693291
+    ],
+    "valid_pixels": 2304,
+    "confusion": [
+      [
+        1384,
+        24,
+        2,
+        26
+      ],
+      [
+        16,
+        274,
+        0,
+        19
+      ],
+      [
+        173,
+        86,
+        5,
+        2
+      ],
+      [
+        3,
+        4,
+        0,
+        286
+      ]
+    ],
+    "absent_class_policy": "Exclude classes with zero prediction and zero target support from macro means."
+  },
+  "model_config": {
+    "num_classes": 4,
+    "in_channels": 3,
+    "widths": [
+      8,
+      12,
+      16,
+      24
+    ],
+    "depths": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "state_dim": 2,
+    "expansion": 1,
+    "backend": "torch",
+    "edge": true,
+    "fusion": true,
+    "frequency": true,
+    "frequency_cutoff": 0.15,
+    "attention_chunk": 128
+  },
+  "diffusion_config": {
+    "train_steps": 20,
+    "inference_steps": 8,
+    "beta_start": 0.0001,
+    "beta_end": 0.65,
+    "mse_weight": 0.5,
+    "ce_weight": 0.5,
+    "training_mode": "single"
+  },
+  "fixed_training_batch_diagnostic": {
+    "step": 10,
+    "noise_seed": 91,
+    "before": {
+      "total": 0.7994745969772339,
+      "mse": 0.21265442669391632,
+      "ce": 1.3862947225570679
+    },
+    "after": {
+      "total": 0.26913970708847046,
+      "mse": 0.06337210536003113,
+      "ce": 0.4749072790145874
+    }
+  },
+  "trajectory_pixels": [
+    [
+      776,
+      555,
+      372,
+      601
+    ],
+    [
+      814,
+      540,
+      360,
+      590
+    ],
+    [
+      898,
+      513,
+      333,
+      560
+    ],
+    [
+      1028,
+      467,
+      310,
+      499
+    ],
+    [
+      1246,
+      404,
+      250,
+      404
+    ],
+    [
+      1506,
+      338,
+      144,
+      316
+    ],
+    [
+      1582,
+      372,
+      43,
+      307
+    ],
+    [
+      1576,
+      388,
+      7,
+      333
+    ]
+  ]
+}
